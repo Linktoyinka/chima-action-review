@@ -57,6 +57,25 @@ test('on a desktop the list scrolls on its own, not the page', async ({ page, is
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });
 
+test('the next action opens at its top', async ({ page, isMobile }) => {
+  await page.goto('/');
+  if (isMobile) {
+    await page.getByRole('button', { name: /Fernhill Coffee/ }).click();
+  }
+  const scrolled = () =>
+    page.evaluate(() =>
+      Math.max(window.scrollY, document.querySelector('[class*="Queue_main"]')?.scrollTop ?? 0),
+    );
+  const approve = page.getByRole('button', { name: /Approve and run/ });
+  await approve.scrollIntoViewIfNeeded();
+  await page.mouse.wheel(0, 2000);
+  await approve.click();
+  await expect.poll(scrolled).toBeGreaterThan(0);
+  await page.getByRole('button', { name: /Next waiting: Kaimana Surf School/ }).click();
+  await expect(page.getByRole('heading', { level: 2, name: /6 missing hours/ })).toBeVisible();
+  await expect.poll(scrolled).toBe(0);
+});
+
 test('the layout has no sideways scroll', async ({ page }) => {
   await page.goto('/');
   const overflow = await page.evaluate(
