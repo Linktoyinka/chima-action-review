@@ -22,7 +22,7 @@ export function ConsoleApp() {
   ];
 
   return (
-    <div className={s.app}>
+    <div className={tab === 'queue' ? `${s.app} ${s.fixed}` : s.app}>
       <header className={s.bar}>
         <div className={s.brand}>
           <a href="https://www.withchima.com/" className={s.logo}>

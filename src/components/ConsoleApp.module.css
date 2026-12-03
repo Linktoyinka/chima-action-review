@@ -4,6 +4,25 @@
   grid-template-rows: auto 1fr auto;
 }
 
+/* On the queue the window does not scroll; the list and detail scroll inside it. */
+@media (min-width: 901px) {
+  .fixed {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+  }
+
+  .fixed main,
+  .fixed main > [role='tabpanel'] {
+    min-height: 0;
+    height: 100%;
+  }
+
+  .fixed main {
+    overflow: hidden;
+  }
+}
+
 .bar {
   position: sticky;
   top: 0;
