@@ -1,0 +1,145 @@
+.queue {
+  display: grid;
+  grid-template-columns: 380px minmax(0, 1fr);
+  min-height: calc(100vh - 57px);
+}
+
+.side {
+  border-right: 1px solid var(--line);
+  padding: 20px 0 28px;
+  display: grid;
+  align-content: start;
+  gap: 22px;
+}
+
+.group {
+  display: grid;
+  gap: 6px;
+}
+
+.groupTitle {
+  padding: 0 20px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.groupTitle span {
+  margin-left: 6px;
+  color: var(--text);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  width: 100%;
+  display: grid;
+  gap: 3px;
+  padding: 12px 20px;
+  background: transparent;
+  border: 0;
+  border-left: 2px solid transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.row:hover {
+  background: var(--surface);
+}
+
+.row[aria-current='true'] {
+  background: var(--raised);
+  border-left-color: #fff;
+}
+
+.row[data-status='auto'] .rowSummary,
+.row[data-status='approved'] .rowSummary,
+.row[data-status='rejected'] .rowSummary {
+  color: var(--muted);
+}
+
+.rowTop {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.company {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.rowSummary {
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.rowMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: 12.5px;
+  color: var(--faint);
+}
+
+.ok,
+.no {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ok {
+  color: var(--green);
+}
+
+.no {
+  color: var(--red);
+}
+
+.empty {
+  padding: 4px 20px 0;
+  color: var(--faint);
+  font-size: 13px;
+}
+
+.keys {
+  padding: 0 20px;
+  font-size: 12.5px;
+  color: var(--faint);
+}
+
+.keys kbd {
+  font: 500 11px/1 var(--font);
+  padding: 3px 5px;
+  border: 1px solid var(--line-strong);
+  border-radius: 3px;
+  color: var(--muted);
+}
+
+.main {
+  min-width: 0;
+  scroll-margin-top: 64px;
+}
+
+@media (max-width: 900px) {
+  .queue {
+    grid-template-columns: 1fr;
+  }
+
+  .side {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .keys {
+    display: none;
+  }
+}
