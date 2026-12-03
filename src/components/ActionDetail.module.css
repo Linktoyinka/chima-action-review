@@ -331,6 +331,14 @@
 }
 
 @media (max-width: 760px) {
+  .meta {
+    gap: 2px 14px;
+  }
+
+  .meta span + span::before {
+    display: none;
+  }
+
   .detail {
     padding: 22px 18px 32px;
     gap: 24px;

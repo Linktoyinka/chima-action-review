@@ -4,29 +4,92 @@
   min-height: calc(100vh - 57px);
 }
 
-.side {
-  border-right: 1px solid var(--line);
-  padding: 20px 0 28px;
-  display: grid;
-  align-content: start;
-  gap: 22px;
+/* Desktop: the list and the detail each scroll on their own; the page itself does not. */
+@media (min-width: 901px) {
+  .queue {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .side,
+  .main {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
 }
 
-.group {
+.side {
+  border-right: 1px solid var(--line);
+  padding: 16px 14px 24px;
   display: grid;
-  gap: 6px;
+  align-content: start;
+  /* Panels keep their full height; the sidebar scrolls instead of squeezing them. */
+  grid-auto-rows: max-content;
+  gap: 14px;
+}
+
+/* Each group is its own panel so the three lanes read apart at a glance. */
+.group {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.group[data-tone='waiting'] {
+  border-color: rgba(241, 196, 107, 0.45);
 }
 
 .groupTitle {
-  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
   font-size: 13px;
   font-weight: 500;
+  color: var(--text);
+}
+
+.groupName {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.group[data-tone='waiting'] .groupName svg {
+  color: var(--amber);
+}
+
+.group[data-tone='decided'] .groupName svg {
+  color: var(--green);
+}
+
+.group[data-tone='auto'] .groupName svg {
   color: var(--muted);
 }
 
-.groupTitle span {
-  margin-left: 6px;
-  color: var(--text);
+.groupCount {
+  min-width: 24px;
+  padding: 1px 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.group[data-tone='waiting'] .groupCount {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: #000;
+}
+
+.group[data-tone='waiting'] .groupTitle {
+  background: rgba(241, 196, 107, 0.08);
 }
 
 .list {
@@ -35,11 +98,15 @@
   list-style: none;
 }
 
+.list li + li {
+  border-top: 1px solid var(--line);
+}
+
 .row {
   width: 100%;
   display: grid;
   gap: 3px;
-  padding: 12px 20px;
+  padding: 12px 14px;
   background: transparent;
   border: 0;
   border-left: 2px solid transparent;
@@ -105,13 +172,13 @@
 }
 
 .empty {
-  padding: 4px 20px 0;
+  padding: 12px 14px;
   color: var(--faint);
   font-size: 13px;
 }
 
 .keys {
-  padding: 0 20px;
+  padding: 2px 2px 0;
   font-size: 12.5px;
   color: var(--faint);
 }
@@ -126,7 +193,10 @@
 
 .main {
   min-width: 0;
-  scroll-margin-top: 64px;
+}
+
+.back {
+  display: none;
 }
 
 @media (max-width: 900px) {
@@ -136,15 +206,40 @@
 
   .side {
     border-right: 0;
-    border-bottom: 1px solid var(--line);
+    padding: 14px 12px 24px;
   }
 
   .keys {
     display: none;
   }
 
-  /* The header wraps to two rows on small screens. */
-  .main {
-    scroll-margin-top: 108px;
+  /* Small screens: the detail replaces the list, with a way back. */
+  .queue[data-view='detail'] .side,
+  .queue[data-view='list'] .main {
+    display: none;
+  }
+
+  .back {
+    position: sticky;
+    top: 99px; /* below the two-row header */
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 14px;
+    background: var(--surface);
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--text);
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .backCount {
+    margin-left: auto;
+    color: var(--amber);
+    font-size: 13px;
   }
 }

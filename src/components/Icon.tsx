@@ -9,6 +9,7 @@ const PATHS = {
   ticket: 'M4 8V5h16v3a2 2 0 000 4v3H4v-3a2 2 0 000-4zM10 5v10',
   bolt: 'M13 3L5 14h6l-1 7 8-11h-6z',
   chevron: 'M9 6l6 6-6 6',
+  back: 'M15 6l-6 6 6 6',
 } as const;
 
 export type IconName = keyof typeof PATHS;
