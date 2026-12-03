@@ -15,12 +15,12 @@ function mulberry32(seed: number) {
 }
 
 const KIND_MIX: [ActionKind, number][] = [
-  ['refund', 0.38],
-  ['plan_change', 0.17],
+  ['refund', 0.42],
+  ['plan_change', 0.19],
   ['payroll_rerun', 0.14],
-  ['benefits_change', 0.13],
-  ['bank_account_change', 0.1],
-  ['tax_form_correction', 0.08],
+  ['benefits_change', 0.14],
+  ['bank_account_change', 0.06],
+  ['tax_form_correction', 0.05],
 ];
 
 const FLAG_RATE: [AccountFlag, number][] = [
@@ -63,9 +63,9 @@ export function sampleWeek(seed = 20261203): HistoryAction[] {
       // Refund sizes are long-tailed: most are a fee or two, a few are plan or payroll sized.
       const amount =
         kind === 'refund' || kind === 'payroll_rerun'
-          ? Math.round((25 + Math.pow(rnd(), 2.4) * (kind === 'refund' ? 900 : 2400)) * 100) / 100
+          ? Math.round((25 + Math.pow(rnd(), 4) * (kind === 'refund' ? 900 : 2400)) * 100) / 100
           : undefined;
-      const confidence = Math.min(0.995, 0.62 + Math.pow(rnd(), 0.45) * 0.38);
+      const confidence = Math.min(0.995, 0.7 + Math.pow(rnd(), 0.3) * 0.3);
       const flags = FLAG_RATE.filter(([, p]) => rnd() < p).map(([f]) => f);
       out.push({
         day,
