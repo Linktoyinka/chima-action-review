@@ -288,7 +288,8 @@
   border-color: var(--red);
 }
 
-kbd {
+.primary kbd,
+.ghost kbd {
   font: 500 11px/1 var(--font);
   padding: 3px 5px;
   border-radius: 3px;
