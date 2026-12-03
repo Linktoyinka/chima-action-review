@@ -312,6 +312,35 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  flex: 1 1 260px;
+}
+
+.outcome:focus {
+  outline: none;
+}
+
+.outcome:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 4px;
+}
+
+.nextBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: var(--radius);
+  border: 1px solid #fff;
+  background: #fff;
+  color: #000;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.nextBtn:hover {
+  background: var(--green);
+  border-color: var(--green);
 }
 
 .audit {
