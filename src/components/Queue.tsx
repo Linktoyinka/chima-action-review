@@ -5,7 +5,7 @@ import { KIND_LABEL } from '@/domain/labels';
 import type { AgentAction } from '@/domain/types';
 import { clock, money } from '@/lib/format';
 import { ActionDetail } from './ActionDetail';
-import { Icon } from './Icon';
+import { Icon, type IconName } from './Icon';
 import type { Console } from './useConsole';
 import s from './Queue.module.css';
 
@@ -61,16 +61,30 @@ export function Queue({ console: c }: { console: Console }) {
   );
   const [selectedId, setSelectedId] = useState(groups.waiting[0]?.id ?? order[0]!.id);
   const [rejecting, setRejecting] = useState(false);
-  const detailRef = useRef<HTMLDivElement>(null);
+  // On small screens the list and the detail take turns filling the screen.
+  const [view, setView] = useState<'list' | 'detail'>('list');
+  const listScroll = useRef(0);
+  const backRef = useRef<HTMLButtonElement>(null);
   const selected = order.find((a) => a.id === selectedId) ?? order[0]!;
 
-  const select = useCallback((id: string, scroll = false) => {
+  const select = useCallback((id: string, open = false) => {
     setSelectedId(id);
     setRejecting(false);
-    if (scroll && window.matchMedia?.('(max-width: 900px)').matches) {
-      detailRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (open && window.matchMedia?.('(max-width: 900px)').matches) {
+      listScroll.current = window.scrollY;
+      setView('detail');
+      window.scrollTo(0, 0);
+      requestAnimationFrame(() => backRef.current?.focus({ preventScroll: true }));
     }
   }, []);
+
+  const backToList = () => {
+    setView('list');
+    requestAnimationFrame(() => {
+      window.scrollTo(0, listScroll.current);
+      document.querySelector<HTMLElement>('[aria-current="true"]')?.focus({ preventScroll: true });
+    });
+  };
 
   // After a decision, move on to the next action that still waits.
   const waitingIds = groups.waiting.map((a) => a.id).join();
@@ -121,10 +135,20 @@ export function Queue({ console: c }: { console: Console }) {
     return groups.waiting.includes(a) ? 'waiting' : 'auto';
   };
 
-  const section = (title: string, list: AgentAction[], empty: string) => (
-    <section className={s.group} aria-label={title}>
+  const section = (
+    title: string,
+    tone: 'waiting' | 'decided' | 'auto',
+    icon: IconName,
+    list: AgentAction[],
+    empty: string,
+  ) => (
+    <section className={s.group} data-tone={tone} aria-label={title}>
       <h2 className={s.groupTitle}>
-        {title} <span>{list.length}</span>
+        <span className={s.groupName}>
+          <Icon name={icon} size={15} />
+          {title}
+        </span>
+        <span className={s.groupCount}>{list.length}</span>
       </h2>
       {list.length ? (
         <ul className={s.list}>
@@ -145,16 +169,26 @@ export function Queue({ console: c }: { console: Console }) {
   );
 
   return (
-    <div className={s.queue}>
+    <div className={s.queue} data-view={view}>
       <nav className={s.side} aria-label="Agent actions">
         {section(
           'Waiting for review',
+          'waiting',
+          'hold',
           groups.waiting,
           'Nothing is waiting. The agents are clear to act.',
         )}
-        {section('Decided today', groups.decided, 'Your approvals and rejections show here.')}
+        {section(
+          'Decided today',
+          'decided',
+          'check',
+          groups.decided,
+          'Your approvals and rejections show here.',
+        )}
         {section(
           'Ran on their own',
+          'auto',
+          'bolt',
           groups.ranOnItsOwn,
           'Every action is held by the current policy.',
         )}
@@ -162,7 +196,12 @@ export function Queue({ console: c }: { console: Console }) {
           <kbd>J</kbd> <kbd>K</kbd> move, <kbd>A</kbd> approve, <kbd>R</kbd> reject
         </p>
       </nav>
-      <div className={s.main} ref={detailRef}>
+      <div className={s.main}>
+        <button type="button" className={s.back} ref={backRef} onClick={backToList}>
+          <Icon name="back" />
+          All actions
+          <span className={s.backCount}>{groups.waiting.length} waiting</span>
+        </button>
         <ActionDetail
           key={selected.id}
           action={selected}
