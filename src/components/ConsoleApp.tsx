@@ -1,11 +1,14 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { useState } from 'react';
-import { Baseline } from './Baseline';
-import { PolicyEditor } from './PolicyEditor';
 import { Queue } from './Queue';
 import { REVIEWER, useConsole } from './useConsole';
 import s from './ConsoleApp.module.css';
+
+// The queue is the first screen; the other tabs load when opened.
+const PolicyEditor = dynamic(() => import('./PolicyEditor').then((m) => m.PolicyEditor));
+const Baseline = dynamic(() => import('./Baseline').then((m) => m.Baseline));
 
 type Tab = 'queue' | 'policy' | 'baseline';
 
@@ -54,11 +57,13 @@ export function ConsoleApp() {
         </p>
       </header>
 
-      <main id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`}>
+      <main>
         <h1 className="sr-only">Chi Nexus action review</h1>
-        {tab === 'queue' && <Queue console={c} />}
-        {tab === 'policy' && <PolicyEditor console={c} />}
-        {tab === 'baseline' && <Baseline console={c} />}
+        <div id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`}>
+          {tab === 'queue' && <Queue console={c} />}
+          {tab === 'policy' && <PolicyEditor console={c} />}
+          {tab === 'baseline' && <Baseline console={c} />}
+        </div>
       </main>
 
       <footer className={s.footer}>
