@@ -1,0 +1,186 @@
+import type { AgentAction } from './types';
+
+export const MORE_ACTIONS: AgentAction[] = [
+  {
+    id: 'act_8F36',
+    ticket: '#418236',
+    channel: 'Email',
+    receivedAt: '2026-12-03T09:15:00-08:00',
+    contact: 'Priya Raman',
+    message:
+      'We downgraded to Simple on Nov 3 but were billed for Plus for all of November. Please refund the difference.',
+    account: {
+      company: 'Northbound Freight LLC',
+      plan: 'Simple',
+      state: 'WA',
+      employees: 47,
+      flags: ['chargeback_history'],
+    },
+    kind: 'refund',
+    summary: 'Refund the prorated plan difference for November',
+    amount: 286.4,
+    confidence: 0.88,
+    steps: [
+      {
+        text: 'The plan changed from Plus to Simple on Nov 3; the November invoice still billed Plus for 47 people.',
+        source: { kind: 'Account record', title: 'Subscription history' },
+      },
+      {
+        text: 'The prorated difference for Nov 3 to 30 is $286.40.',
+        source: { kind: 'Policy', title: 'Plan change proration' },
+      },
+      {
+        text: 'A chargeback was filed on this account in March 2026 and later withdrawn.',
+        source: { kind: 'Account record', title: 'Billing disputes' },
+      },
+    ],
+    model: 'claude-haiku-5-5',
+    tokensIn: 7410,
+    tokensOut: 480,
+    agentSeconds: 12,
+  },
+  {
+    id: 'act_8F3A',
+    ticket: '#418241',
+    channel: 'Chat',
+    receivedAt: '2026-12-03T09:27:00-08:00',
+    contact: 'Marisol Tapia',
+    message: 'Can you add my new hire to our dental plan? She started Monday and picked the PPO.',
+    account: {
+      company: 'Marisol Tapia Studio',
+      plan: 'Premium',
+      state: 'CA',
+      employees: 6,
+      flags: [],
+    },
+    kind: 'benefits_change',
+    summary: 'Enroll new hire D. Okafor in Delta Dental PPO from Jan 1',
+    confidence: 0.79,
+    steps: [
+      {
+        text: 'D. Okafor was hired Dec 1 and is in her 30-day enrollment window.',
+        source: { kind: 'Account record', title: 'Employee profile' },
+      },
+      {
+        text: 'Her onboarding form lists the PPO, but the dependents section is blank, so the coverage tier is unclear.',
+        source: { kind: 'Account record', title: 'Onboarding: benefits elections' },
+      },
+      {
+        text: 'New-hire coverage starts on the first of the month after the hire date unless the plan says otherwise.',
+        source: { kind: 'Help center', title: 'When new-hire benefits start' },
+      },
+    ],
+    model: 'gpt-5.1',
+    tokensIn: 11380,
+    tokensOut: 760,
+    agentSeconds: 22,
+  },
+  {
+    id: 'act_8F40',
+    ticket: '#418252',
+    channel: 'Chat',
+    receivedAt: '2026-12-03T09:48:00-08:00',
+    contact: 'Dr. Hannah Lindqvist',
+    message:
+      'We had a notice from the state about our unemployment rate. Meanwhile can you refund the late filing fee you charged us? It was your system that was late.',
+    account: {
+      company: 'Blue Spruce Pediatrics',
+      plan: 'Plus',
+      state: 'CO',
+      employees: 28,
+      flags: ['tax_notice_open'],
+    },
+    kind: 'refund',
+    summary: 'Refund the late filing fee for the Q3 state unemployment return',
+    amount: 125,
+    confidence: 0.86,
+    steps: [
+      {
+        text: 'The Q3 SUTA return was submitted Oct 31 at 11:58 pm Mountain and accepted Nov 3.',
+        source: { kind: 'Account record', title: 'Tax filings, Q3 2026' },
+      },
+      {
+        text: 'The platform covers fees caused by its own filing delays.',
+        source: { kind: 'Policy', title: 'Tax penalty guarantee' },
+      },
+      {
+        text: 'An open notice from the Colorado labor department is on file and unresolved.',
+        source: { kind: 'Account record', title: 'Agency notices' },
+      },
+    ],
+    model: 'claude-sonnet-5-5',
+    tokensIn: 12960,
+    tokensOut: 700,
+    agentSeconds: 24,
+  },
+  {
+    id: 'act_8F44',
+    ticket: '#418258',
+    channel: 'Email',
+    receivedAt: '2026-12-03T10:05:00-08:00',
+    contact: 'Sam Halvorsen',
+    message: 'Please move us back up to Premium. We need the HR advisor again for year end.',
+    account: {
+      company: 'Halvorsen Machine Works',
+      plan: 'Plus',
+      state: 'MN',
+      employees: 62,
+      flags: [],
+    },
+    kind: 'plan_change',
+    summary: 'Upgrade plan from Plus to Premium from today',
+    confidence: 0.98,
+    steps: [
+      {
+        text: 'The request is from the primary admin; the account was on Premium until Aug 2026.',
+        source: { kind: 'Account record', title: 'Subscription history' },
+      },
+      {
+        text: 'Upgrades start the same day and are prorated on the next invoice.',
+        source: { kind: 'Help center', title: 'Changing your plan' },
+      },
+    ],
+    model: 'claude-haiku-5-5',
+    tokensIn: 4880,
+    tokensOut: 290,
+    agentSeconds: 8,
+  },
+  {
+    id: 'act_8F49',
+    ticket: '#418263',
+    channel: 'Chat',
+    receivedAt: '2026-12-03T10:19:00-08:00',
+    contact: 'Tom Okonkwo',
+    message:
+      'You refunded our September fee to an old card that is closed. Can you send it to the current card instead?',
+    account: {
+      company: 'Tidewater Brewing Co.',
+      plan: 'Simple',
+      state: 'VA',
+      employees: 17,
+      flags: [],
+    },
+    kind: 'refund',
+    summary: 'Re-issue the returned September refund to the current card',
+    amount: 512.8,
+    confidence: 0.9,
+    steps: [
+      {
+        text: 'A $512.80 refund issued Sep 22 was returned by the card network: account closed.',
+        source: { kind: 'Account record', title: 'Billing ledger, Sep 2026' },
+      },
+      {
+        text: 'Returned refunds are re-issued to the current payment method on request.',
+        source: { kind: 'Policy', title: 'Billing corrections v4' },
+      },
+      {
+        text: 'A similar case was resolved the same way last month.',
+        source: { kind: 'Past ticket', title: '#409118' },
+      },
+    ],
+    model: 'claude-haiku-5-5',
+    tokensIn: 6650,
+    tokensOut: 380,
+    agentSeconds: 10,
+  },
+];
