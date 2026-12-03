@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { BASELINE_MINUTES, KIND_LABEL } from '@/domain/labels';
 import { holdReasons, runCost } from '@/domain/policy';
 import type { AuditEntry } from '@/domain/review';
@@ -25,6 +25,8 @@ interface Props {
   send: (e: ConsoleEvent) => void;
   rejecting: boolean;
   setRejecting: (v: boolean) => void;
+  /** The next action still waiting, offered after a decision instead of jumping to it. */
+  next?: { label: string; open: () => void };
 }
 
 export function ActionDetail({
@@ -35,7 +37,15 @@ export function ActionDetail({
   send,
   rejecting,
   setRejecting,
+  next,
 }: Props) {
+  // Keep focus on the outcome after a decision, so a second key press cannot act on another action.
+  const outcomeRef = useRef<HTMLParagraphElement>(null);
+  const decidedAt = decision?.at;
+  const openedWith = useRef(decidedAt);
+  useEffect(() => {
+    if (decidedAt && decidedAt !== openedWith.current) outcomeRef.current?.focus();
+  }, [decidedAt]);
   const reasons = holdReasons(action, policy);
   const editable = action.amount !== undefined;
   const [amount, setAmount] = useState(action.amount?.toFixed(2) ?? '');
@@ -170,7 +180,7 @@ export function ActionDetail({
 
       {decision ? (
         <section className={s.decided} aria-live="polite">
-          <p>
+          <p ref={outcomeRef} tabIndex={-1} className={s.outcome}>
             <Icon name={decision.status === 'approved' ? 'check' : 'x'} />
             {decision.status === 'approved'
               ? `Approved by ${decision.by} at ${clock(decision.at)}${decision.amount !== undefined ? `, ${money(decision.amount)}` : ''}`
@@ -183,6 +193,11 @@ export function ActionDetail({
           >
             <Icon name="undo" /> Undo
           </button>
+          {next && (
+            <button type="button" className={s.nextBtn} onClick={next.open}>
+              Next waiting: {next.label} <Icon name="chevron" />
+            </button>
+          )}
         </section>
       ) : reasons.length > 0 ? (
         <section className={s.decide} aria-label="Decision">

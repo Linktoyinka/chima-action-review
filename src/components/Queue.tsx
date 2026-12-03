@@ -86,19 +86,13 @@ export function Queue({ console: c }: { console: Console }) {
     });
   };
 
-  // After a decision, move on to the next action that still waits.
-  const waitingIds = groups.waiting.map((a) => a.id).join();
-  const prevWaiting = useRef(waitingIds);
-  useEffect(() => {
-    const before = prevWaiting.current.split(',');
-    prevWaiting.current = waitingIds;
-    if (before.includes(selectedId) && !waitingIds.split(',').includes(selectedId)) {
-      const idx = before.indexOf(selectedId);
-      const next =
-        before.slice(idx + 1).find((id) => waitingIds.includes(id)) ?? groups.waiting[0]?.id;
-      if (next) setSelectedId(next);
-    }
-  }, [waitingIds, selectedId, groups.waiting]);
+  // After a decision the reviewer stays on the action; moving on is their click.
+  const nextWaiting = useMemo(() => {
+    const ids = order.map((a) => a.id);
+    const here = ids.indexOf(selectedId);
+    const after = groups.waiting.find((a) => ids.indexOf(a.id) > here);
+    return after ?? groups.waiting.find((a) => a.id !== selectedId);
+  }, [order, groups.waiting, selectedId]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -211,6 +205,11 @@ export function Queue({ console: c }: { console: Console }) {
           send={send}
           rejecting={rejecting}
           setRejecting={setRejecting}
+          next={
+            nextWaiting
+              ? { label: nextWaiting.account.company, open: () => select(nextWaiting.id) }
+              : undefined
+          }
         />
       </div>
     </div>

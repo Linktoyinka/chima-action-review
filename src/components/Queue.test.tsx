@@ -24,12 +24,26 @@ describe('review queue', () => {
     await user.click(screen.getByRole('button', { name: /Approve and run/ }));
 
     expect(within(waiting()).getAllByRole('listitem')).toHaveLength(6);
-    await user.click(within(decided()).getByRole('button', { name: /Tidewater Brewing/ }));
+
+    // It stays on the decided action: a second press of A cannot approve another one.
+    expect(screen.getByRole('heading', { level: 2, name: /September refund/ })).toBeInTheDocument();
+    expect(screen.getByText(/Approved by Dana Kim/)).toHaveFocus();
+    await user.keyboard('a');
+    expect(within(waiting()).getAllByRole('listitem')).toHaveLength(6);
     expect(
       screen.getByText(/approved with amount changed from \$512\.80 to \$500\.00/),
     ).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Undo/ }));
     expect(within(waiting()).getAllByRole('listitem')).toHaveLength(7);
+  });
+
+  it('offers the next waiting action instead of jumping to it', async () => {
+    const user = userEvent.setup();
+    render(<ConsoleApp />);
+    await user.click(screen.getByRole('button', { name: /Approve and run/ }));
+    expect(screen.getByRole('heading', { level: 2, name: /First Interstate/ })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Next waiting: Kaimana Surf School' }));
+    expect(screen.getByRole('heading', { level: 2, name: /6 missing hours/ })).toBeInTheDocument();
   });
 
   it('blocks an amount far above the proposal', async () => {
