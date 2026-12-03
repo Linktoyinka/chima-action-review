@@ -1,17 +1,19 @@
 'use client';
 
 import { useState } from 'react';
+import { PolicyEditor } from './PolicyEditor';
 import { Queue } from './Queue';
 import { REVIEWER, useConsole } from './useConsole';
 import s from './ConsoleApp.module.css';
 
-type Tab = 'queue';
+type Tab = 'queue' | 'policy';
 
 export function ConsoleApp() {
   const c = useConsole();
   const [tab, setTab] = useState<Tab>('queue');
   const tabs: { id: Tab; label: string; count?: number }[] = [
     { id: 'queue', label: 'Review queue', count: c.groups.waiting.length },
+    { id: 'policy', label: 'Policy' },
   ];
 
   return (
@@ -53,6 +55,7 @@ export function ConsoleApp() {
       <main id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`}>
         <h1 className="sr-only">Chi Nexus action review</h1>
         {tab === 'queue' && <Queue console={c} />}
+        {tab === 'policy' && <PolicyEditor console={c} />}
       </main>
 
       <footer className={s.footer}>
