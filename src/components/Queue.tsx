@@ -65,6 +65,7 @@ export function Queue({ console: c }: { console: Console }) {
   const [view, setView] = useState<'list' | 'detail'>('list');
   const listScroll = useRef(0);
   const backRef = useRef<HTMLButtonElement>(null);
+  const mainRef = useRef<HTMLDivElement>(null);
   const selected = order.find((a) => a.id === selectedId) ?? order[0]!;
 
   const select = useCallback((id: string, open = false) => {
@@ -77,6 +78,16 @@ export function Queue({ console: c }: { console: Console }) {
       requestAnimationFrame(() => backRef.current?.focus({ preventScroll: true }));
     }
   }, []);
+
+  // A different action always opens at its top: the detail panel on desktop, the page on a phone.
+  const shownId = selected.id;
+  const firstShown = useRef(shownId);
+  useEffect(() => {
+    if (shownId === firstShown.current) return;
+    firstShown.current = '';
+    mainRef.current?.scrollTo?.({ top: 0 });
+    if (window.matchMedia?.('(max-width: 900px)').matches) window.scrollTo?.(0, 0);
+  }, [shownId]);
 
   const backToList = () => {
     setView('list');
@@ -190,7 +201,7 @@ export function Queue({ console: c }: { console: Console }) {
           <kbd>J</kbd> <kbd>K</kbd> move, <kbd>A</kbd> approve, <kbd>R</kbd> reject
         </p>
       </nav>
-      <div className={s.main}>
+      <div className={s.main} ref={mainRef}>
         <button type="button" className={s.back} ref={backRef} onClick={backToList}>
           <Icon name="back" />
           All actions
