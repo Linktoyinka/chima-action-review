@@ -142,4 +142,9 @@
   .keys {
     display: none;
   }
+
+  /* The header wraps to two rows on small screens. */
+  .main {
+    scroll-margin-top: 108px;
+  }
 }
